@@ -1,0 +1,17 @@
+name: smoke-test
+on:
+  push:
+    paths: ['.github/workflows/smoke-test.yml']
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run image
+        run: |
+          docker run -d --name xray-test -e UUID=7a7ef85c-46cf-4089-8948-420d0cd87507 -e PORT=8080 -e WSPATH=/tk-rail -p 8080:8080 tjzsg86/crane-xray:latest
+          sleep 3
+          docker ps -a
+          docker logs xray-test
+          curl -s -i http://127.0.0.1:8080/tk-rail -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" --max-time 5 || true
+          docker logs xray-test
